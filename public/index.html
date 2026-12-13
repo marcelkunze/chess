@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LLM Chess Arena</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body data-board-theme="walnut">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">&#9816;</div>
+      <div>
+        <h1>LLM Chess Arena</h1>
+        <span>Standard FIDE Chess &bull; Human, Local Bot, OpenAI, Grok, Claude, Gemini &amp; More</span>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <select id="themeSelect" style="width: auto;" aria-label="Board theme">
+        <option value="walnut">Walnut Board</option>
+        <option value="emerald">Emerald Board</option>
+        <option value="slate">Slate Board</option>
+      </select>
+      <button id="flipBtn" class="btn">Flip Board</button>
+      <button id="newGameBtn" class="btn btn-primary">New Game</button>
+    </div>
+  </header>
+
+  <main class="arena">
+    <!-- Left Column: Player Configuration -->
+    <section class="left-panel" aria-label="Player Settings">
+      <!-- White Player Card -->
+      <div id="card-w" class="player-card active-turn">
+        <div class="player-header">
+          <div class="player-id">
+            <span class="color-swatch white"></span>
+            <span>White Player</span>
+          </div>
+          <span class="turn-pill"><span class="spinner" id="spin-w" style="display:none"></span><span id="pill-w">To Move</span></span>
+        </div>
+
+        <div class="field">
+          <label for="type-w">Controller</label>
+          <select id="type-w" class="player-type-select" data-color="w">
+            <option value="human" selected>Human</option>
+            <option value="local-easy">Local Bot (Easy)</option>
+            <option value="local-medium">Local Bot (Medium)</option>
+            <option value="local-hard">Local Bot (Hard)</option>
+            <optgroup label="LLM Providers" id="llm-opts-w"></optgroup>
+          </select>
+        </div>
+
+        <div id="llm-fields-w" class="llm-fields hidden">
+          <div class="field-row">
+            <div class="field">
+              <label for="model-w">
+                <span>Model</span>
+                <button type="button" id="fetch-models-w" class="btn btn-sm" style="padding:1px 6px;font-size:0.68rem">Fetch</button>
+              </label>
+              <select id="model-w"></select>
+              <input type="text" id="model-custom-w" placeholder="Enter custom model ID" style="display:none;margin-top:4px" />
+            </div>
+            <div class="field">
+              <label for="temp-w">Temp</label>
+              <input type="number" id="temp-w" min="0" max="2" step="0.1" value="0.4" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="key-w">
+              <span>API Key</span>
+              <span id="env-badge-w" class="env-badge" style="display:none">Loaded from .env</span>
+            </label>
+            <input type="password" id="key-w" placeholder="sk-... (optional if set in .env)" autocomplete="off" />
+          </div>
+
+          <div class="field" id="baseurl-wrap-w" style="display:none">
+            <label for="baseurl-w">Base URL</label>
+            <input type="text" id="baseurl-w" placeholder="https://api.example.com/v1" />
+          </div>
+
+          <div class="field">
+            <label for="persona-w">Playstyle / Persona (optional)</label>
+            <input type="text" id="persona-w" placeholder="e.g. Play aggressive gambits" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Black Player Card -->
+      <div id="card-b" class="player-card">
+        <div class="player-header">
+          <div class="player-id">
+            <span class="color-swatch black"></span>
+            <span>Black Player</span>
+          </div>
+          <span class="turn-pill"><span class="spinner" id="spin-b" style="display:none"></span><span id="pill-b">To Move</span></span>
+        </div>
+
+        <div class="field">
+          <label for="type-b">Controller</label>
+          <select id="type-b" class="player-type-select" data-color="b">
+            <option value="human">Human</option>
+            <option value="local-easy">Local Bot (Easy)</option>
+            <option value="local-medium" selected>Local Bot (Medium)</option>
+            <option value="local-hard">Local Bot (Hard)</option>
+            <optgroup label="LLM Providers" id="llm-opts-b"></optgroup>
+          </select>
+        </div>
+
+        <div id="llm-fields-b" class="llm-fields hidden">
+          <div class="field-row">
+            <div class="field">
+              <label for="model-b">
+                <span>Model</span>
+                <button type="button" id="fetch-models-b" class="btn btn-sm" style="padding:1px 6px;font-size:0.68rem">Fetch</button>
+              </label>
+              <select id="model-b"></select>
+              <input type="text" id="model-custom-b" placeholder="Enter custom model ID" style="display:none;margin-top:4px" />
+            </div>
+            <div class="field">
+              <label for="temp-b">Temp</label>
+              <input type="number" id="temp-b" min="0" max="2" step="0.1" value="0.4" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="key-b">
+              <span>API Key</span>
+              <span id="env-badge-b" class="env-badge" style="display:none">Loaded from .env</span>
+            </label>
+            <input type="password" id="key-b" placeholder="xai-... (optional if set in .env)" autocomplete="off" />
+          </div>
+
+          <div class="field" id="baseurl-wrap-b" style="display:none">
+            <label for="baseurl-b">Base URL</label>
+            <input type="text" id="baseurl-b" placeholder="https://api.example.com/v1" />
+          </div>
+
+          <div class="field">
+            <label for="persona-b">Playstyle / Persona (optional)</label>
+            <input type="text" id="persona-b" placeholder="e.g. Play solid positional chess" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Match Controls -->
+      <div class="panel">
+        <div class="panel-title">AI Match Controls</div>
+        <div class="action-group">
+          <button id="toggleAutoBtn" class="btn btn-warning" style="flex:1">Pause AI</button>
+          <button id="stepAiBtn" class="btn" title="Trigger a single AI move now">Step AI Move</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Center Column: Graphical Chessboard -->
+    <section class="board-column" aria-label="Chessboard">
+      <div id="statusBanner" class="status-banner">
+        <span id="statusText" class="status-text">White to move</span>
+        <span id="turnSubtext" style="font-size:0.78rem;color:var(--text-muted)">Move 1</span>
+      </div>
+
+      <div class="captured-bar">
+        <span id="topPlayerLabel">Black</span>
+        <div class="captured-pieces" id="topCaptured"></div>
+      </div>
+
+      <div class="board-shell">
+        <div id="chessboard" class="chessboard" role="grid" aria-label="Standard 8x8 Chessboard"></div>
+      </div>
+
+      <div class="captured-bar">
+        <span id="bottomPlayerLabel">White</span>
+        <div class="captured-pieces" id="bottomCaptured"></div>
+      </div>
+
+      <div class="board-actions">
+        <div class="action-group">
+          <button id="undoBtn" class="btn btn-sm">Undo</button>
+          <button id="copyFenBtn" class="btn btn-sm">Copy FEN</button>
+          <button id="copyPgnBtn" class="btn btn-sm">Copy PGN</button>
+        </div>
+        <div class="action-group">
+          <input type="text" id="fenInput" placeholder="Paste FEN..." style="width:190px;padding:5px 8px;font-size:0.76rem" />
+          <button id="loadFenBtn" class="btn btn-sm">Load FEN</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Move History & LLM Commentary -->
+    <section class="right-panel" aria-label="Game Log">
+      <div class="panel">
+        <div class="panel-title">
+          <span>Move History</span>
+          <span id="moveCountBadge" style="font-weight:500">0 plies</span>
+        </div>
+        <div id="moveList" class="move-list">
+          <div class="empty-state" style="grid-column:1/-1">No moves yet. Make a move or start an AI match.</div>
+        </div>
+        <div class="nav-controls" aria-label="Move navigation">
+          <button id="navFirstBtn" class="btn btn-sm" title="Start of game (Home)">|&lt;</button>
+          <button id="navPrevBtn" class="btn btn-sm" title="Previous move (Left Arrow)">&lt;</button>
+          <button id="navNextBtn" class="btn btn-sm" title="Next move (Right Arrow)">&gt;</button>
+          <button id="navLastBtn" class="btn btn-sm" title="Latest move (End)">&gt;|</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>LLM Commentary &amp; Log</span>
+          <button id="clearLogBtn" class="btn btn-sm">Clear</button>
+        </div>
+        <div id="thoughtFeed" class="thought-feed">
+          <div class="empty-state">When an LLM plays a move, its reasoning and latency will appear here.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Promotion Picker Modal -->
+  <div id="promoModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Choose promotion piece">
+    <div class="modal-card">
+      <h3>Promote Pawn To</h3>
+      <div id="promoChoices" class="promo-choices"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/chess-engine.js"></script>
+  <script src="/pieces.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

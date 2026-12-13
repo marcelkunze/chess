@@ -1,0 +1,13 @@
+{
+  "name": "llm-chess-arena",
+  "version": "1.0.0",
+  "description": "Graphical standard chess game with pluggable LLM players (OpenAI, xAI Grok, Anthropic Claude, Google Gemini, Ollama, and custom OpenAI-compatible endpoints).",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/chess-engine.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
